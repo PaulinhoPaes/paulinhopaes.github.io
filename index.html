@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -112,7 +111,23 @@ footer {
 }
 .players { display: grid; grid-template-columns: minmax(0, 320px); gap: 6px; margin-bottom: 14px; }
 .player { height: 60px; overflow: hidden; }
-iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
+.players iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
+
+/* Galeria de fotos corrigida */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.photos img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 6px;
+}
 </style>
 </head>
 <body>
