@@ -112,6 +112,7 @@ footer {
 }
 .players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 250px); gap: 6px 10px; margin-bottom: 14px; }
 .player { height: 60px; overflow: hidden; }
+.empty { display: grid; place-items: center; border: 1px dashed #bbb; border-radius: 9px; color: #999; }
 iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
 </style>
 </head>
@@ -219,7 +220,7 @@ function showSite(lang) {
     <section id="music">
       <h2>${t.music}</h2>
       <p>${t.musicText}</p>
-      <div class="players" style="grid-template-rows: repeat(${Math.ceil(songs.length / 2)}, 60px)">${songs.map(u => `<div class="player"><iframe src="${u.split("?")[0].replace(/\/intl-[a-z]+/, "").replace(".com/", ".com/embed/")}" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>`).join("")}</div>
+      <div class="players" style="grid-template-rows: repeat(4, 60px)">${songs.map(u => `<div class="player"><iframe src="${u.split("?")[0].replace(/\/intl-[a-z]+/, "").replace(".com/", ".com/embed/")}" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>`).join("")}${'<div class="player empty">♪</div>'.repeat(Math.max(0, 8 - songs.length))}</div>
       <div class="links">
         <a href="https://open.spotify.com/artist/7CjdkTLmfleLNqD4ijIWV2" target="_blank">Spotify</a>
         <a href="https://music.apple.com/search?term=Paulinho%20Paes" target="_blank">Apple Music</a>
