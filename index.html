@@ -110,9 +110,8 @@ footer {
   cursor: pointer;
   color: #555;
 }
-.players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 250px); gap: 6px 10px; margin-bottom: 14px; }
+.players { display: grid; grid-template-columns: minmax(0, 320px); gap: 6px; margin-bottom: 14px; }
 .player { height: 60px; overflow: hidden; }
-.empty { display: grid; place-items: center; border: 1px dashed #bbb; border-radius: 9px; color: #999; }
 iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
 </style>
 </head>
@@ -196,11 +195,15 @@ change: "Cambiar idioma"
 // Galeria: envie as fotos para a pasta "fotos" e escreva os nomes aqui, ex.: ["show1.jpg", "ensaio.jpg"]
 const photos = [];
 
-// MÚSICAS: até 8 links do Spotify (4 em cada coluna). Cole cada link entre aspas, com vírgula no final.
+// MÚSICAS: cole cada link do Spotify entre aspas, com vírgula no final.
 const songs = [
-  "https://open.spotify.com/album/5GjDV5kCX6XWWEru253BFy",
-  "https://open.spotify.com/album/7klonZdndWS6K4ebrKPgRX",
-  "https://open.spotify.com/album/0nn29HMInrX62eET6bGdBz",
+  "https://open.spotify.com/track/0svdAmhN4XIYtyuvIzpXi0",
+  "https://open.spotify.com/track/5zb4NrGIbRLvUSsnXo5Ryp",
+  "https://open.spotify.com/track/5yS8lCHgYHQVQuTUGoobHq",
+  "https://open.spotify.com/track/3DYCiAnOSczzE8ysyCuGq5",
+  "https://open.spotify.com/track/5fAJJofbCBSIvWj2EW9lQy",
+  "https://open.spotify.com/track/1OQPpZDjL7364ardV5F0xn",
+  "https://open.spotify.com/track/6ozvhM46yYriXffjwvKcpq",
 ];
 
 function showSite(lang) {
@@ -220,7 +223,7 @@ function showSite(lang) {
     <section id="music">
       <h2>${t.music}</h2>
       <p>${t.musicText}</p>
-      <div class="players" style="grid-template-rows: repeat(4, 60px)">${songs.map(u => `<div class="player"><iframe src="${u.split("?")[0].replace(/\/intl-[a-z]+/, "").replace(".com/", ".com/embed/")}" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>`).join("")}${'<div class="player empty">♪</div>'.repeat(Math.max(0, 8 - songs.length))}</div>
+      <div class="players">${songs.map(u => `<div class="player"><iframe src="${u.split("?")[0].replace(/\/intl-[a-z]+/, "").replace(".com/", ".com/embed/")}" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>`).join("")}</div>
       <div class="links">
         <a href="https://open.spotify.com/artist/7CjdkTLmfleLNqD4ijIWV2" target="_blank">Spotify</a>
         <a href="https://music.apple.com/search?term=Paulinho%20Paes" target="_blank">Apple Music</a>
