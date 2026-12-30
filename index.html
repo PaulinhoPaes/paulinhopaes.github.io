@@ -110,6 +110,9 @@ footer {
   cursor: pointer;
   color: #555;
 }
+iframe { width: 100%; border: 0; margin-bottom: 10px; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -145,7 +148,7 @@ const translations = {
 en: {
 menu: ["About", "Music", "Gallery", "Lessons & Scores", "Contact"],
 about: "About",
-bio: "Paulinho Paes is a Brazilian guitarist, musician, composer and arranger. His musical work explores Brazilian instrumental music and a wide range of influences and styles.",
+bio: "Paulinho Paes is a Brazilian guitarist, musician, composer and arranger. His musical work explores Brazilian instrumental music and a wide range of influences and styles. Born in São Paulo, he started playing guitar at age 8, graduated from the Carlos Gomes music college and has played in Brazil, the Netherlands, France and Spain. From 2010 to 2012 he recorded two albums with the XLJazz orchestra.",
 music: "Music",
 musicText: "Listen to and discover my music.",
 gallery: "Gallery",
@@ -160,7 +163,7 @@ change: "Change language"
 pt: {
 menu: ["Sobre", "Música", "Galeria", "Aulas e Partituras", "Contato"],
 about: "Sobre",
-bio: "Paulinho Paes é músico, guitarrista, compositor e arranjador brasileiro. Seu trabalho explora a música instrumental brasileira e diferentes influências e estilos musicais.",
+bio: "Paulinho Paes é músico, guitarrista, compositor e arranjador brasileiro. Seu trabalho explora a música instrumental brasileira e diferentes influências e estilos musicais. Nascido em São Paulo, começou a tocar aos 8 anos, formou-se na faculdade de música Carlos Gomes e já tocou no Brasil, na Holanda, na França e na Espanha. De 2010 a 2012 gravou dois álbuns com a orquestra XLJazz.",
 music: "Música",
 musicText: "Ouça e conheça minha música.",
 gallery: "Galeria",
@@ -175,7 +178,7 @@ change: "Mudar idioma"
 es: {
 menu: ["Sobre mí", "Música", "Galería", "Clases y Partituras", "Contacto"],
 about: "Sobre mí",
-bio: "Paulinho Paes es músico, guitarrista, compositor y arreglista brasileño. Su trabajo explora la música instrumental brasileña y una amplia variedad de influencias y estilos musicales.",
+bio: "Paulinho Paes es músico, guitarrista, compositor y arreglista brasileño. Su trabajo explora la música instrumental brasileña y una amplia variedad de influencias y estilos musicales. Nacido en São Paulo, empezó a tocar a los 8 años, se graduó en la facultad de música Carlos Gomes y ha tocado en Brasil, los Países Bajos, Francia y España. De 2010 a 2012 grabó dos álbumes con la orquesta XLJazz.",
 music: "Música",
 musicText: "Escucha y descubre mi música.",
 gallery: "Galería",
@@ -188,6 +191,9 @@ contactText: "Para información y consultas musicales, ponte en contacto.",
 change: "Cambiar idioma"
 }
 };
+
+// Galeria: envie as fotos para a pasta "fotos" e escreva os nomes aqui, ex.: ["show1.jpg", "ensaio.jpg"]
+const photos = [];
 
 function showSite(lang) {
   const t = translations[lang];
@@ -206,14 +212,17 @@ function showSite(lang) {
     <section id="music">
       <h2>${t.music}</h2>
       <p>${t.musicText}</p>
+      <iframe src="https://open.spotify.com/embed/album/5GjDV5kCX6XWWEru253BFy" height="152" loading="lazy" title="Spotify" allow="encrypted-media"></iframe><iframe src="https://open.spotify.com/embed/album/7klonZdndWS6K4ebrKPgRX" height="152" loading="lazy" title="Spotify" allow="encrypted-media"></iframe><iframe src="https://open.spotify.com/embed/album/0nn29HMInrX62eET6bGdBz" height="152" loading="lazy" title="Spotify" allow="encrypted-media"></iframe>
       <div class="links">
+        <a href="https://open.spotify.com/artist/7CjdkTLmfleLNqD4ijIWV2" target="_blank">Spotify</a>
+        <a href="https://www.youtube.com/@PaulinhoPaes" target="_blank">YouTube</a>
         <a href="https://www.bandlab.com/paulinhopaes" target="_blank">BandLab</a>
         <a href="https://soundcloud.com/paulinhopaes" target="_blank">SoundCloud</a>
-        <a href="https://www.instagram.com/paulinhopaes/" target="_blank">Instagram</a>
       </div>
     </section>
     <section id="gallery">
       <h2>${t.gallery}</h2><p>${t.galleryText}</p>
+      <div class="photos">${photos.map(n => `<img src="fotos/${n}" alt="Paulinho Paes" loading="lazy">`).join("")}</div>
     </section>
     <section id="lessons">
       <h2>${t.lessons}</h2>
@@ -222,6 +231,7 @@ function showSite(lang) {
     </section>
     <section id="contact">
       <h2>${t.contact}</h2><p>${t.contactText}</p>
+      <div class="links"><a href="mailto:paulinhoguita@gmail.com">paulinhoguita@gmail.com</a> <a href="https://www.instagram.com/paulinhopaes/" target="_blank">Instagram</a> <a href="https://www.youtube.com/@PaulinhoPaes" target="_blank">YouTube</a> <a href="https://www.tiktok.com/@paulinho.paes75" target="_blank">TikTok</a></div>
     </section>
   `;
   document.querySelector(".change-language").textContent = t.change;
