@@ -110,11 +110,9 @@ footer {
   cursor: pointer;
   color: #555;
 }
-.players { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: 8px; }
-iframe { display: block; width: 100%; border: 0; }
-@media (max-width: 560px) { .players { grid-template-columns: minmax(0, 1fr); } }
-.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
-.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 250px); gap: 6px 10px; margin-bottom: 14px; }
+.player { height: 60px; overflow: hidden; }
+iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
 </style>
 </head>
 <body>
@@ -197,6 +195,13 @@ change: "Cambiar idioma"
 // Galeria: envie as fotos para a pasta "fotos" e escreva os nomes aqui, ex.: ["show1.jpg", "ensaio.jpg"]
 const photos = [];
 
+// MÚSICAS: até 8 links do Spotify (4 em cada coluna). Cole cada link entre aspas, com vírgula no final.
+const songs = [
+  "https://open.spotify.com/album/5GjDV5kCX6XWWEru253BFy",
+  "https://open.spotify.com/album/7klonZdndWS6K4ebrKPgRX",
+  "https://open.spotify.com/album/0nn29HMInrX62eET6bGdBz",
+];
+
 function showSite(lang) {
   const t = translations[lang];
   document.getElementById("languageChoice").style.display = "none";
@@ -214,7 +219,7 @@ function showSite(lang) {
     <section id="music">
       <h2>${t.music}</h2>
       <p>${t.musicText}</p>
-      <div class="players"><iframe src="https://open.spotify.com/embed/album/5GjDV5kCX6XWWEru253BFy" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe><iframe src="https://open.spotify.com/embed/album/7klonZdndWS6K4ebrKPgRX" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe><iframe src="https://open.spotify.com/embed/album/0nn29HMInrX62eET6bGdBz" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>
+      <div class="players" style="grid-template-rows: repeat(${Math.ceil(songs.length / 2)}, 60px)">${songs.map(u => `<div class="player"><iframe src="${u.split("?")[0].replace(/\/intl-[a-z]+/, "").replace(".com/", ".com/embed/")}" height="80" loading="lazy" title="Spotify" allow="encrypted-media"></iframe></div>`).join("")}</div>
       <div class="links">
         <a href="https://open.spotify.com/artist/7CjdkTLmfleLNqD4ijIWV2" target="_blank">Spotify</a>
         <a href="https://music.apple.com/search?term=Paulinho%20Paes" target="_blank">Apple Music</a>
