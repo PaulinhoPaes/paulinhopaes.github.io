@@ -192,8 +192,18 @@ change: "Cambiar idioma"
 }
 };
 
-// Galeria: envie as fotos para a pasta "fotos" e escreva os nomes aqui, ex.: ["show1.jpg", "ensaio.jpg"]
-const photos = [];
+// GALERIA: basta enviar as fotos para a pasta "fotos" no GitHub. Elas aparecem sozinhas.
+let photos = [];
+const photoTags = () => photos.map(u => `<img src="${u}" alt="Paulinho Paes" loading="lazy">`).join("");
+
+fetch("https://api.github.com/repos/PaulinhoPaes/paulinhopaes.github.io/contents/fotos")
+  .then(r => r.ok ? r.json() : [])
+  .then(files => {
+    photos = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name)).map(f => "fotos/" + encodeURIComponent(f.name));
+    const box = document.querySelector(".photos");
+    if (box) box.innerHTML = photoTags();
+  })
+  .catch(() => {});
 
 // MÚSICAS: cole cada link do Spotify entre aspas, com vírgula no final.
 const songs = [
@@ -233,7 +243,7 @@ function showSite(lang) {
     </section>
     <section id="gallery">
       <h2>${t.gallery}</h2><p>${t.galleryText}</p>
-      <div class="photos">${photos.map(n => `<img src="fotos/${n}" alt="Paulinho Paes" loading="lazy">`).join("")}</div>
+      <div class="photos">${photoTags()}</div>
     </section>
     <section id="lessons">
       <h2>${t.lessons}</h2>
