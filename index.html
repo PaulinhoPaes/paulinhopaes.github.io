@@ -113,20 +113,59 @@ footer {
 .player { height: 60px; overflow: hidden; }
 .players iframe { display: block; width: 133.34%; border: 0; transform: scale(.75); transform-origin: 0 0; }
 
-/* Galeria de fotos corrigida */
-.photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
+/* Slideshow da galeria */
+.slideshow {
+  position: relative;
   margin-top: 18px;
+  background: #e6e1d6;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.photos {
+  position: relative;
+  width: 100%;
+  height: 420px;
 }
 .photos img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 220px;
+  height: 100%;
   object-fit: cover;
   object-position: center top;
-  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.photos img.active {
+  opacity: 1;
+}
+.slide-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(243, 240, 233, 0.92);
+  border-top: 1px solid #d5d0c5;
+}
+.slide-controls button {
+  background: transparent;
+  border: 1px solid #999;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #222;
+  font-size: 13px;
+}
+.slide-controls button:hover {
+  background: #222;
+  color: #fff;
+}
+.slide-counter {
+  font-size: 13px;
+  color: #555;
+}
+@media (max-width: 600px) {
+  .photos { height: 280px; }
 }
 </style>
 </head>
@@ -173,7 +212,11 @@ lessonsText: "Musical studies, guitar lessons, scores and educational material."
 blog: "Visit my music blog",
 contact: "Contact",
 contactText: "For information and musical enquiries, get in touch.",
-change: "Change language"
+change: "Change language",
+prev: "Previous",
+next: "Next",
+pause: "Pause",
+play: "Play"
 },
 pt: {
 menu: ["Sobre", "Música", "Galeria", "Aulas e Partituras", "Contato"],
@@ -188,7 +231,11 @@ lessonsText: "Estudos musicais, aulas de violão, partituras e material didátic
 blog: "Visite meu blog musical",
 contact: "Contato",
 contactText: "Para informações e assuntos musicais, entre em contato.",
-change: "Mudar idioma"
+change: "Mudar idioma",
+prev: "Anterior",
+next: "Próxima",
+pause: "Pausar",
+play: "Continuar"
 },
 es: {
 menu: ["Sobre mí", "Música", "Galería", "Clases y Partituras", "Contacto"],
@@ -203,20 +250,81 @@ lessonsText: "Estudios musicales, clases de guitarra, partituras y material educ
 blog: "Visita mi blog musical",
 contact: "Contacto",
 contactText: "Para información y consultas musicales, ponte en contacto.",
-change: "Cambiar idioma"
+change: "Cambiar idioma",
+prev: "Anterior",
+next: "Siguiente",
+pause: "Pausar",
+play: "Reproducir"
 }
 };
 
-// GALERIA: basta enviar as fotos para a pasta "fotos" no GitHub. Elas aparecem sozinhas.
+// GALERIA: basta enviar as fotos para a pasta "fotos" no GitHub.
+const SLIDE_INTERVAL_MS = 1500; // 1.5 segundos por foto
 let photos = [];
-const photoTags = () => photos.map(u => `<img src="${u}" alt="Paulinho Paes" loading="lazy">`).join("");
+let currentSlide = 0;
+let slideTimer = null;
+let isPlaying = true;
+let currentLang = "en";
+
+const photoTags = () => photos.map((u, i) =>
+  `<img src="${u}" alt="Paulinho Paes" loading="lazy" class="${i === currentSlide ? "active" : ""}">`
+).join("");
+
+function updateSlideUI() {
+  const imgs = document.querySelectorAll(".photos img");
+  const counter = document.querySelector(".slide-counter");
+  const toggleBtn = document.getElementById("toggleSlideBtn");
+  const t = translations[currentLang] || translations.en;
+
+  imgs.forEach((img, i) => img.classList.toggle("active", i === currentSlide));
+  if (counter) counter.textContent = imgs.length ? `${currentSlide + 1} / ${imgs.length}` : "0 / 0";
+  if (toggleBtn) toggleBtn.textContent = isPlaying ? t.pause : t.play;
+}
+
+function goToSlide(index) {
+  if (!photos.length) return;
+  currentSlide = (index + photos.length) % photos.length;
+  updateSlideUI();
+}
+
+function startSlideshow() {
+  stopSlideshow();
+  if (!isPlaying || photos.length <= 1) return;
+  slideTimer = setInterval(() => {
+    goToSlide(currentSlide + 1);
+  }, SLIDE_INTERVAL_MS);
+}
+
+function stopSlideshow() {
+  if (slideTimer) {
+    clearInterval(slideTimer);
+    slideTimer = null;
+  }
+}
+
+function toggleSlideshow() {
+  isPlaying = !isPlaying;
+  if (isPlaying) startSlideshow();
+  else stopSlideshow();
+  updateSlideUI();
+}
+
+function renderGallery() {
+  const box = document.querySelector(".photos");
+  if (!box) return;
+  box.innerHTML = photoTags();
+  updateSlideUI();
+  startSlideshow();
+}
 
 fetch("https://api.github.com/repos/PaulinhoPaes/paulinhopaes.github.io/contents/fotos")
   .then(r => r.ok ? r.json() : [])
   .then(files => {
-    photos = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name)).map(f => "fotos/" + encodeURIComponent(f.name));
-    const box = document.querySelector(".photos");
-    if (box) box.innerHTML = photoTags();
+    photos = files
+      .filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name))
+      .map(f => "fotos/" + encodeURIComponent(f.name));
+    currentSlide = 0;
+    renderGallery();
   })
   .catch(() => {});
 
@@ -232,6 +340,7 @@ const songs = [
 ];
 
 function showSite(lang) {
+  currentLang = lang;
   const t = translations[lang];
   document.getElementById("languageChoice").style.display = "none";
   document.getElementById("website").style.display = "block";
@@ -258,7 +367,17 @@ function showSite(lang) {
     </section>
     <section id="gallery">
       <h2>${t.gallery}</h2><p>${t.galleryText}</p>
-      <div class="photos">${photoTags()}</div>
+      <div class="slideshow">
+        <div class="photos">${photoTags()}</div>
+        <div class="slide-controls">
+          <button type="button" onclick="goToSlide(currentSlide - 1); startSlideshow();">${t.prev}</button>
+          <span class="slide-counter">0 / 0</span>
+          <div>
+            <button type="button" id="toggleSlideBtn" onclick="toggleSlideshow()">${isPlaying ? t.pause : t.play}</button>
+            <button type="button" onclick="goToSlide(currentSlide + 1); startSlideshow();">${t.next}</button>
+          </div>
+        </div>
+      </div>
     </section>
     <section id="lessons">
       <h2>${t.lessons}</h2>
@@ -271,9 +390,11 @@ function showSite(lang) {
     </section>
   `;
   document.querySelector(".change-language").textContent = t.change;
+  renderGallery();
 }
 
 function backToLanguages() {
+  stopSlideshow();
   document.getElementById("website").style.display = "none";
   document.getElementById("languageChoice").style.display = "block";
   window.scrollTo(0, 0);
