@@ -37,13 +37,11 @@ footer { text-align:center; color:var(--muted); padding:30px 15px 120px; font-si
 .photos img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .45s; }
 .photos img.active { opacity:1; }
 .slide-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px; }
-.radio { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; justify-content:center; align-items:center; gap:10px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--line); }
-.radio-player { flex:1; max-width:420px; height:80px; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin:26px 0; }
 .cta { display:inline-block; border:1px solid var(--amber); border-radius:3px; padding:12px 20px; text-decoration:none; }
 .cta.main { background:var(--amber); color:var(--bg); font-weight:bold; }
 .strings .ring::after { animation:ring .09s linear 8; }
-.strings { position:relative; padding:8px 0; background:repeating-linear-gradient(178deg,#2b1a12 0 7px,#321f15 7px 9px,#24150e 9px 16px); border-left:12px solid #eee3c8; border-radius:3px; box-shadow:0 5px 0 #8a5a32; overflow:hidden; }
+.strings { position:relative; padding:8px 0; background:repeating-linear-gradient(178deg,#2b1a12 0 7px,#321f15 7px 9px,#24150e 9px 16px); border-left:12px solid #eee3c8; border-radius:3px; overflow:hidden; }
 .fret, .dot { position:absolute; pointer-events:none; }
 .fret { top:0; bottom:0; width:3px; margin-left:-2px; background:linear-gradient(90deg,#777,#eee,#777); }
 .dot { top:50%; width:9px; height:9px; margin:-4px 0 0 -4px; border-radius:50%; background:#d9cbb0; opacity:.6; }
@@ -63,6 +61,16 @@ h3 { color:var(--cream); margin:34px 0 14px; font-size:22px; scroll-margin-top:9
 @media (prefers-reduced-motion:reduce) { .strings .ring::after { animation:none; } }
 .roles { padding-left:20px; }
 .roles strong { color:var(--cream); }
+.radio { position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:10; display:flex; align-items:center; gap:6px; padding:6px; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+.radio-player { width:240px; height:64px; overflow:hidden; }
+.radio-player > * { width:300px !important; height:80px !important; transform:scale(.8); transform-origin:0 0; }
+.radio button { padding:8px 10px; }
+.radio.mini .radio-player { width:0; }
+@media (max-width:600px) {
+  .radio { right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); }
+  .radio-player { width:210px; height:56px; }
+  .radio-player > * { transform:scale(.7); }
+}
 </style>
 </head>
 <body>
@@ -91,6 +99,7 @@ h3 { color:var(--cream); margin:34px 0 14px; font-size:22px; scroll-margin-top:9
 <div class="radio" id="radio">
   <div class="radio-player"><div id="spotify"></div></div>
   <button type="button" onclick="nextSong(true)" aria-label="Next song">⏭</button>
+  <button type="button" aria-label="Minimizar player" aria-expanded="true" onclick="const m = this.parentNode.classList.toggle('mini'); this.textContent = m ? '♫' : '–'; this.setAttribute('aria-expanded', !m)">–</button>
 </div>
 
 <footer>© Paulinho Paes</footer>
@@ -127,7 +136,7 @@ listen: "Hear my music",
 hire: "Hire me",
 study: "Take lessons",
 strings: "Play the strings",
-bio: ["Paulinho Paes studied classical guitar with several teachers, as well as electric guitar. He holds a bachelor's degree in classical and electric guitar and took open big band courses at the Conservatório de Tatuí. Born in São Paulo and based in the Netherlands, he brings his own compositions and Brazilian classics to the stage."],
+bio: ["Paulinho Paes is a musician and classical and electric guitarist, born in São Paulo and based in the Netherlands. Trained in popular guitar, classical guitar and electric guitar, he holds a bachelor's degree in classical guitar and continues to research and develop his music.", "His artistic identity grows out of the meeting between Brazilian music and musical languages from around the world. Drawn to popular expressions, root traditions and the authentic sounds of different cultures, he also brings in elements of jazz, rock, reggae, classical and experimental music.", "Without losing his Brazilian roots, Paulinho turns this diversity into a personal musical voice, where rhythm, melody, improvisation and creative freedom go hand in hand."],
 roles: [["Solo artist", "Solo concerts and projects in several formats, with original compositions and personal versions of well-loved songs."], ["Band leader", "Arrangements, compositions and ensemble rehearsal coaching."], ["Sideman", "Accompanying artists in a wide range of line-ups and styles."], ["Big band musician", "Guitar in big bands, from the rhythm section to improvised solos, in swing, Latin and Brazilian music."], ["Composer and arranger", "Original music and tailor-made arrangements for groups, theatre and film."], ["Teacher", "Private lessons, classes at schools and conservatories, and workshops."]]
 },
 pt: {
@@ -156,7 +165,7 @@ listen: "Ouvir minhas músicas",
 hire: "Contratar",
 study: "Fazer aulas",
 strings: "Toque nas cordas",
-bio: ["Paulinho Paes estudou violão clássico com diversos professores, além de guitarra elétrica. É bacharel em violão e guitarra elétrica e fez cursos livres de big band no Conservatório de Tatuí. Nascido em São Paulo e radicado na Holanda, leva ao palco composições próprias e clássicos brasileiros."],
+bio: ["Paulinho Paes é músico, violonista e guitarrista nascido em São Paulo e radicado na Holanda. Com formação em violão popular, violão clássico e guitarra elétrica, é bacharel em violão e mantém uma trajetória de constante pesquisa e desenvolvimento musical.", "Sua identidade artística é construída a partir do encontro entre a música brasileira e diferentes linguagens musicais do mundo. Interessado nas manifestações populares, nas tradições de raiz e nas sonoridades autênticas de diferentes culturas, também incorpora elementos do jazz, rock, reggae, música clássica e música experimental.", "Sem perder suas referências brasileiras, Paulinho transforma essa diversidade em uma expressão musical pessoal, na qual ritmo, melodia, improvisação e liberdade criativa caminham juntos."],
 roles: [["Carreira solo", "Shows e projetos em várias formações, com composições autorais e versões próprias de músicas consagradas."], ["Band leader", "Arranjos, composições e coordenação da prática de conjunto."], ["Sideman", "Acompanhamento de artistas em variadas formações e estilos."], ["Músico de orquestra", "Guitarra em big bands, da base rítmica aos solos improvisados, no swing, na música latina e na brasileira."], ["Compositor e arranjador", "Música original e arranjos sob medida para grupos, teatro e cinema."], ["Professor", "Aulas particulares, em escolas e conservatórios, e workshops."]]
 },
 es: {
@@ -185,7 +194,7 @@ listen: "Escuchar mi música",
 hire: "Contratar",
 study: "Tomar clases",
 strings: "Toca las cuerdas",
-bio: ["Paulinho Paes estudió guitarra clásica con diversos profesores, además de guitarra eléctrica. Es licenciado en guitarra clásica y eléctrica e hizo cursos libres de big band en el Conservatorio de Tatuí. Nacido en São Paulo y radicado en los Países Bajos, lleva al escenario composiciones propias y clásicos brasileños."],
+bio: ["Paulinho Paes es músico y guitarrista, nacido en São Paulo y radicado en los Países Bajos. Formado en guitarra popular, guitarra clásica y guitarra eléctrica, es licenciado en guitarra clásica y mantiene una trayectoria de constante investigación y desarrollo musical.", "Su identidad artística se construye a partir del encuentro entre la música brasileña y distintos lenguajes musicales del mundo. Interesado en las manifestaciones populares, las tradiciones de raíz y las sonoridades auténticas de diferentes culturas, también incorpora elementos del jazz, el rock, el reggae, la música clásica y la música experimental.", "Sin perder sus referencias brasileñas, Paulinho transforma esa diversidad en una expresión musical personal, en la que ritmo, melodía, improvisación y libertad creativa caminan juntos."],
 roles: [["Carrera solista", "Conciertos y proyectos en varios formatos, con composiciones propias y versiones de canciones consagradas."], ["Líder de banda", "Arreglos, composiciones y coordinación de la práctica de conjunto."], ["Sideman", "Acompañamiento de artistas en variadas formaciones y estilos."], ["Músico de orquesta", "Guitarra en big bands, de la base rítmica a los solos improvisados, en swing, música latina y brasileña."], ["Compositor y arreglista", "Música original y arreglos a medida para grupos, teatro y cine."], ["Profesor", "Clases particulares, en escuelas y conservatorios, y talleres."]]
 }
 };
@@ -272,15 +281,25 @@ const songs = [
 ];
 
 // Rádio aleatória
-let player = null, queue = [], switching = true, started = false;
+let musicOn = false, resumeTimer = null, player = null, queue = [], switching = true, started = false;
 
 function randomSong() {
   if (!queue.length) queue = [...songs].sort(() => Math.random() - 0.5);
   return "spotify:track:" + queue.pop().split("?")[0].split("/").pop();
 }
 
+// Ao clicar numa corda a música pausa, e volta 2,5 s depois do último toque.
+function duckMusic() {
+  if (!player || (!musicOn && !resumeTimer)) return;
+  if (!resumeTimer) player.pause();
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => { resumeTimer = null; player.resume(); }, 2500);
+}
+
 function nextSong() {
   if (!player) return;
+  clearTimeout(resumeTimer);
+  resumeTimer = null;
   switching = true;
   player.loadUri(randomSong());
   player.play();
@@ -291,6 +310,7 @@ window.onSpotifyIframeApiReady = api => {
     player = c;
     c.addListener("playback_update", e => {
       const ms = e.data.position;
+      musicOn = !e.data.isPaused && !e.data.isBuffering;
       if (!e.data.isPaused && ms > 0) { started = true; document.getElementById("tapMusic").hidden = true; }
       if (ms < 5000) switching = false;
       if (!switching && !e.data.isPaused && ms >= SEGUNDOS_POR_MUSICA * 1000) nextSong();
@@ -319,9 +339,9 @@ function showSite(lang) {
       <p>${t.musicText}</p>
       <div class="links">
         <a href="https://open.spotify.com/artist/7CjdkTLmfleLNqD4ijIWV2" target="_blank">Spotify</a>
-        <a href="https://music.apple.com/search?term=Paulinho%20Paes" target="_blank">Apple Music</a>
-        <a href="https://www.deezer.com/search/Paulinho%20Paes" target="_blank">Deezer</a>
-        <a href="https://www.amazon.com/Sapuary-Paulinho-Paes/dp/B0DD3CZ49F" target="_blank">Amazon Music</a>
+        <a href="https://music.apple.com/nl/artist/paulinho-paes/1490311768" target="_blank">Apple Music</a>
+        <a href="https://www.deezer.com/en/artist/95806152" target="_blank">Deezer</a>
+        <a href="https://music.amazon.com/artists/B088QX8KF7/paulinho-paes" target="_blank">Amazon Music</a>
       </div>
     </section>
     <section id="gallery">
@@ -357,7 +377,8 @@ function showSite(lang) {
 }
 
 // Se o navegador bloquear o som automático, a música começa no primeiro toque ou tecla.
-function firstTouch() {
+function firstTouch(e) {
+  if (e.target.closest && e.target.closest("#strings")) return;
   if (player && !started) player.play();
 }
 // No Android, só "click" (e não "pointerdown") conta como toque que libera o som.
@@ -425,8 +446,8 @@ let audio;
     void b.offsetWidth;
     b.classList.add("ring");
   };
-  b.addEventListener("click", pluck);
-  b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && audio) pluck(); });
+  b.addEventListener("click", () => { duckMusic(); pluck(); });
+  b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && audio && !musicOn) pluck(); });
   document.getElementById("strings").appendChild(b);
 });
 
