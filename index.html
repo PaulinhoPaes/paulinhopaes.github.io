@@ -15,7 +15,6 @@ a { color:var(--cream); text-decoration-color:var(--amber); text-underline-offse
 main { max-width:900px; margin:auto; padding:0 20px 20px; }
 h1 { font-size:clamp(46px,11vw,92px); line-height:1; margin:26px 0 8px; }
 .subtitle { color:var(--amber); font-size:15px; }
-.intro { font-size:clamp(19px,3.5vw,24px); line-height:1.5; max-width:34em; margin:18px 0 0; }
 .flags { display:flex; gap:8px; }
 .flags button { padding:4px; line-height:0; }
 .flags button[aria-pressed="true"] { border-color:var(--amber); }
@@ -40,14 +39,26 @@ footer { text-align:center; color:var(--muted); padding:30px 15px 120px; font-si
 .slide-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px; }
 .radio { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; justify-content:center; align-items:center; gap:10px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--line); }
 .radio-player { flex:1; max-width:420px; height:80px; }
-.headline { font-family:Anton,Impact,sans-serif; font-size:clamp(28px,6vw,46px); line-height:1.15; color:var(--amber); margin:22px 0 0; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin:26px 0; }
 .cta { display:inline-block; border:1px solid var(--amber); border-radius:3px; padding:12px 20px; text-decoration:none; }
 .cta.main { background:var(--amber); color:var(--bg); font-weight:bold; }
-.strings button { display:block; width:100%; height:16px; padding:0; border:0; position:relative; touch-action:pan-y; }
-.strings button::after { content:""; position:absolute; left:0; right:0; top:7px; border-top:var(--w) solid var(--muted); }
-.strings button:focus-visible::after, .strings .ring::after { border-color:var(--amber); }
 .strings .ring::after { animation:ring .09s linear 8; }
+.strings { position:relative; padding:8px 0; background:repeating-linear-gradient(178deg,#2b1a12 0 7px,#321f15 7px 9px,#24150e 9px 16px); border-left:12px solid #eee3c8; border-radius:3px; box-shadow:0 5px 0 #8a5a32; overflow:hidden; }
+.fret, .dot { position:absolute; pointer-events:none; }
+.fret { top:0; bottom:0; width:3px; margin-left:-2px; background:linear-gradient(90deg,#777,#eee,#777); }
+.dot { top:50%; width:9px; height:9px; margin:-4px 0 0 -4px; border-radius:50%; background:#d9cbb0; opacity:.6; }
+.strings button { display:block; position:relative; width:100%; height:24px; padding:0; border:0; touch-action:pan-y; }
+.strings button::after { content:""; position:absolute; left:0; right:0; top:11px; height:var(--w); background:rgba(245,240,225,.85); box-shadow:0 3px 3px #0008; }
+.strings button.bass::after { background:repeating-linear-gradient(90deg,#d8d2c4 0 1px,#85807a 1px 3px); }
+.strings button:focus-visible::after, .strings .ring::after { background:var(--amber); }
+#stringsHint { display:block; margin-top:12px; color:var(--muted); }
+#tapMusic { margin-top:18px; border-color:var(--amber); }
+#tapMusic[hidden] { display:none; }
+h3 { color:var(--cream); margin:34px 0 14px; font-size:22px; scroll-margin-top:90px; }
+.services { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.services article { display:flex; flex-direction:column; background:var(--panel); border-top:3px solid var(--amber); padding:16px 18px; line-height:1.6; }
+.services h4 { margin:0; color:var(--cream); font-size:17px; }
+.services p { flex:1; margin:8px 0 12px; }
 @keyframes ring { 50% { transform:translateY(3px); } }
 @media (prefers-reduced-motion:reduce) { .strings .ring::after { animation:none; } }
 .roles { padding-left:20px; }
@@ -65,11 +76,10 @@ footer { text-align:center; color:var(--muted); padding:30px 15px 120px; font-si
     <img class="banner" src="capa.jpg" alt="Paulinho Paes" onerror="this.remove()">
     <h1>Paulinho Paes</h1>
     <div class="subtitle" id="subtitle"></div>
-    <p class="headline" id="headline"></p>
-    <p class="intro" id="intro"></p>
+    <button type="button" id="tapMusic" hidden></button>
     <div class="actions">
       <a class="cta main" id="listen" href="#music" onclick="if (player) player.play()"></a>
-      <a class="cta" id="hire" href="mailto:paulinhoguita@gmail.com?subject=Trio"></a>
+      <a class="cta" id="hire" href="#work"></a>
       <a class="cta" id="study" href="#lessons"></a>
     </div>
     <div class="strings" id="strings"></div>
@@ -88,19 +98,23 @@ footer { text-align:center; color:var(--muted); padding:30px 15px 120px; font-si
 <script>
 // ===== PARA EDITAR =====
 const SEGUNDOS_POR_MUSICA = 20;
+const LINK_ESTUDOS = ""; // cole aqui o endereço da página dos estudos (alphaTab)
 // =======================
 const translations = {
 en: {
-menu: ["About", "Music", "Trio", "Gallery", "Lessons", "Contact"],
+tap: "Tap to turn the music on",
+work: "Work I offer",
+ask: "Ask about this",
+studies: "Interactive studies",
+menu: ["About", "Music", "Gallery", "Lessons", "Contact"],
 about: "About",
 subtitle: "Guitarist and composer",
-intro: "Baião, samba, choro and jazz in an up-close performance full of groove and improvisation. Close your eyes and listen, or get up and dance.",
 music: "Music",
 musicText: "Listen to and discover my music.",
 gallery: "Gallery",
 galleryText: "Photos, performances and musical moments. More images coming soon.",
 lessons: "Lessons & Scores",
-lessonsText: "Acoustic and electric guitar, improvisation, ensemble playing and Brazilian music. Private lessons and workshops for schools and conservatories, from the first chord to the stage.",
+lessonsText: "Interactive studies, transcriptions and play-along tracks to practise at your own pace.",
 blog: "Visit my music blog",
 contact: "Contact",
 contactText: "For information and musical enquiries, get in touch.",
@@ -109,27 +123,27 @@ prev: "Previous",
 next: "Next",
 pause: "Pause",
 play: "Play",
-headline: "Brazil you can feel in your feet",
 listen: "Hear my music",
-hire: "Book the trio",
+hire: "Hire me",
 study: "Take lessons",
 strings: "Play the strings",
-bio: ["A Bachelor of Music, Paulinho Paes has played guitar since the age of 8. Born in São Paulo and based in the Netherlands, he brings his own compositions and Brazilian classics to the stage."],
-roles: [["Solo artist", "original instrumental music on all major streaming platforms."], ["Band leader", "fronting his own trio."], ["Sideman", "alongside many artists, in many styles."], ["Orchestra musician", "concerts and recordings."], ["Composer and arranger", "including music for theatre and film."], ["Teacher", "private lessons, schools, conservatory and workshops."]],
-trioTitle: "The trio live",
-trio: "Original works side by side with the drive of baião and the lyricism of samba. A celebration of Brazilian music for theatres, festivals, cafés and events."
+bio: ["Paulinho Paes studied classical guitar with several teachers, as well as electric guitar. He holds a bachelor's degree in classical and electric guitar and took open big band courses at the Conservatório de Tatuí. Born in São Paulo and based in the Netherlands, he brings his own compositions and Brazilian classics to the stage."],
+roles: [["Solo artist", "Solo concerts and projects in several formats, with original compositions and personal versions of well-loved songs."], ["Band leader", "Arrangements, compositions and ensemble rehearsal coaching."], ["Sideman", "Accompanying artists in a wide range of line-ups and styles."], ["Big band musician", "Guitar in big bands, from the rhythm section to improvised solos, in swing, Latin and Brazilian music."], ["Composer and arranger", "Original music and tailor-made arrangements for groups, theatre and film."], ["Teacher", "Private lessons, classes at schools and conservatories, and workshops."]]
 },
 pt: {
-menu: ["Sobre", "Música", "Trio", "Galeria", "Aulas", "Contato"],
+tap: "Toque para ligar a música",
+work: "Trabalhos que ofereço",
+ask: "Pedir informações",
+studies: "Estudos interativos",
+menu: ["Sobre", "Música", "Galeria", "Aulas", "Contato"],
 about: "Sobre",
 subtitle: "Guitarrista e compositor",
-intro: "Baião, samba, choro e jazz em um show de perto, cheio de groove e improviso. Feche os olhos para ouvir, ou levante para dançar.",
 music: "Música",
 musicText: "Ouça e conheça minha música.",
 gallery: "Galeria",
 galleryText: "Fotos, apresentações e momentos musicais. Em breve, mais imagens.",
 lessons: "Aulas e Partituras",
-lessonsText: "Violão, guitarra, improvisação, prática de conjunto e música brasileira. Aulas particulares e workshops para escolas e conservatórios, do primeiro acorde ao palco.",
+lessonsText: "Disponibiliza estudos interativos, transcrições e play-alongs para você praticar no seu ritmo.",
 blog: "Visite meu blog musical",
 contact: "Contato",
 contactText: "Para informações e assuntos musicais, entre em contato.",
@@ -138,27 +152,27 @@ prev: "Anterior",
 next: "Próxima",
 pause: "Pausar",
 play: "Continuar",
-headline: "O Brasil que se ouve com os pés",
 listen: "Ouvir minhas músicas",
-hire: "Contratar o trio",
+hire: "Contratar",
 study: "Fazer aulas",
 strings: "Toque nas cordas",
-bio: ["Bacharel em música, Paulinho Paes toca violão desde os 8 anos. Nascido em São Paulo e radicado na Holanda, leva ao palco composições próprias e clássicos brasileiros."],
-roles: [["Carreira solo", "música instrumental autoral, disponível nas principais plataformas."], ["Band leader", "à frente do próprio trio."], ["Sideman", "ao lado de diversos artistas, em muitos estilos."], ["Músico de orquestra", "concertos e gravações."], ["Compositor e arranjador", "inclusive trilhas para teatro e cinema."], ["Professor", "aulas particulares, escolas, conservatório e workshops."]],
-trioTitle: "Shows com o trio",
-trio: "Composições próprias lado a lado com a energia do baião e o lirismo do samba. Uma celebração da música brasileira para teatros, festivais, cafés e eventos."
+bio: ["Paulinho Paes estudou violão clássico com diversos professores, além de guitarra elétrica. É bacharel em violão e guitarra elétrica e fez cursos livres de big band no Conservatório de Tatuí. Nascido em São Paulo e radicado na Holanda, leva ao palco composições próprias e clássicos brasileiros."],
+roles: [["Carreira solo", "Shows e projetos em várias formações, com composições autorais e versões próprias de músicas consagradas."], ["Band leader", "Arranjos, composições e coordenação da prática de conjunto."], ["Sideman", "Acompanhamento de artistas em variadas formações e estilos."], ["Músico de orquestra", "Guitarra em big bands, da base rítmica aos solos improvisados, no swing, na música latina e na brasileira."], ["Compositor e arranjador", "Música original e arranjos sob medida para grupos, teatro e cinema."], ["Professor", "Aulas particulares, em escolas e conservatórios, e workshops."]]
 },
 es: {
-menu: ["Sobre mí", "Música", "Trío", "Galería", "Clases", "Contacto"],
+tap: "Toca para activar la música",
+work: "Trabajos que ofrezco",
+ask: "Pedir información",
+studies: "Estudios interactivos",
+menu: ["Sobre mí", "Música", "Galería", "Clases", "Contacto"],
 about: "Sobre mí",
 subtitle: "Guitarrista y compositor",
-intro: "Baião, samba, choro y jazz en un concierto cercano, lleno de groove e improvisación. Cierra los ojos para escuchar, o levántate a bailar.",
 music: "Música",
 musicText: "Escucha y descubre mi música.",
 gallery: "Galería",
 galleryText: "Fotos, presentaciones y momentos musicales. Próximamente, más imágenes.",
 lessons: "Clases y Partituras",
-lessonsText: "Guitarra acústica y eléctrica, improvisación, práctica de conjunto y música brasileña. Clases particulares y talleres para escuelas y conservatorios, del primer acorde al escenario.",
+lessonsText: "Ofrece estudios interactivos, transcripciones y play-alongs para practicar a tu ritmo.",
 blog: "Visita mi blog musical",
 contact: "Contacto",
 contactText: "Para información y consultas musicales, ponte en contacto.",
@@ -167,15 +181,12 @@ prev: "Anterior",
 next: "Siguiente",
 pause: "Pausar",
 play: "Reproducir",
-headline: "El Brasil que se siente en los pies",
 listen: "Escuchar mi música",
-hire: "Contratar el trío",
+hire: "Contratar",
 study: "Tomar clases",
 strings: "Toca las cuerdas",
-bio: ["Licenciado en música, Paulinho Paes toca la guitarra desde los 8 años. Nacido en São Paulo y radicado en los Países Bajos, lleva al escenario composiciones propias y clásicos brasileños."],
-roles: [["Carrera solista", "música instrumental propia en las principales plataformas."], ["Líder de banda", "al frente de su propio trío."], ["Sideman", "junto a diversos artistas, en muchos estilos."], ["Músico de orquesta", "conciertos y grabaciones."], ["Compositor y arreglista", "también para teatro y cine."], ["Profesor", "clases particulares, escuelas, conservatorio y talleres."]],
-trioTitle: "El trío en vivo",
-trio: "Composiciones propias junto a la energía del baião y el lirismo del samba. Una celebración de la música brasileña para teatros, festivales, cafés y eventos."
+bio: ["Paulinho Paes estudió guitarra clásica con diversos profesores, además de guitarra eléctrica. Es licenciado en guitarra clásica y eléctrica e hizo cursos libres de big band en el Conservatorio de Tatuí. Nacido en São Paulo y radicado en los Países Bajos, lleva al escenario composiciones propias y clásicos brasileños."],
+roles: [["Carrera solista", "Conciertos y proyectos en varios formatos, con composiciones propias y versiones de canciones consagradas."], ["Líder de banda", "Arreglos, composiciones y coordinación de la práctica de conjunto."], ["Sideman", "Acompañamiento de artistas en variadas formaciones y estilos."], ["Músico de orquesta", "Guitarra en big bands, de la base rítmica a los solos improvisados, en swing, música latina y brasileña."], ["Compositor y arreglista", "Música original y arreglos a medida para grupos, teatro y cine."], ["Profesor", "Clases particulares, en escuelas y conservatorios, y talleres."]]
 }
 };
 
@@ -280,7 +291,7 @@ window.onSpotifyIframeApiReady = api => {
     player = c;
     c.addListener("playback_update", e => {
       const ms = e.data.position;
-      if (!e.data.isPaused && ms > 0) started = true;
+      if (!e.data.isPaused && ms > 0) { started = true; document.getElementById("tapMusic").hidden = true; }
       if (ms < 5000) switching = false;
       if (!switching && !e.data.isPaused && ms >= SEGUNDOS_POR_MUSICA * 1000) nextSong();
     });
@@ -293,14 +304,15 @@ function showSite(lang) {
   const t = translations[lang];
   document.documentElement.lang = lang;
 
-  const ids = ["about", "music", "trio", "gallery", "lessons", "contact"];
+  const ids = ["about", "music", "gallery", "lessons", "contact"];
   document.getElementById("menu").innerHTML =
     t.menu.map((name, i) => `<a href="#${ids[i]}">${name}</a>`).join("");
 
   document.getElementById("content").innerHTML = `
     <section id="about">
       <h2>${t.about}</h2>${t.bio.map(p => `<p>${p}</p>`).join("")}
-      <ul class="roles">${t.roles.map(r => `<li><strong>${r[0]}</strong>: ${r[1]}</li>`).join("")}</ul>
+      <h3 id="work">${t.work}</h3>
+      <div class="services">${t.roles.map(r => `<article><h4>${r[0]}</h4><p>${r[1]}</p><a href="mailto:paulinhoguita@gmail.com?subject=${encodeURIComponent(r[0])}">${t.ask}</a></article>`).join("")}</div>
     </section>
     <section id="music">
       <h2>${t.music}</h2>
@@ -311,10 +323,6 @@ function showSite(lang) {
         <a href="https://www.deezer.com/search/Paulinho%20Paes" target="_blank">Deezer</a>
         <a href="https://www.amazon.com/Sapuary-Paulinho-Paes/dp/B0DD3CZ49F" target="_blank">Amazon Music</a>
       </div>
-    </section>
-    <section id="trio">
-      <h2>${t.trioTitle}</h2><p>${t.trio}</p>
-      <a class="cta" href="mailto:paulinhoguita@gmail.com?subject=Trio">${t.hire}</a>
     </section>
     <section id="gallery">
       <h2>${t.gallery}</h2><p>${t.galleryText}</p>
@@ -333,7 +341,7 @@ function showSite(lang) {
     <section id="lessons">
       <h2>${t.lessons}</h2>
       <p>${t.lessonsText}</p>
-      <a href="https://paulinhopaes.blogspot.com/" target="_blank">${t.blog}</a>
+      ${LINK_ESTUDOS ? `<a class="cta" href="${LINK_ESTUDOS}">${t.studies}</a> ` : ""}<a href="https://paulinhopaes.blogspot.com/" target="_blank">${t.blog}</a>
     </section>
     <section id="contact">
       <h2>${t.contact}</h2><p>${t.contactText}</p>
@@ -341,21 +349,56 @@ function showSite(lang) {
     </section>
   `;
   document.getElementById("subtitle").textContent = t.subtitle;
-  ["intro", "headline", "listen", "hire", "study"].forEach(id => document.getElementById(id).textContent = t[id]);
+  ["listen", "hire", "study"].forEach(id => document.getElementById(id).textContent = t[id]);
   document.getElementById("stringsHint").textContent = t.strings;
+  document.getElementById("tapMusic").textContent = "▶ " + t.tap;
   document.querySelectorAll(".flags button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   renderGallery();
 }
 
 // Se o navegador bloquear o som automático, a música começa no primeiro toque ou tecla.
 function firstTouch() {
-  if (!player) return;
-  if (!started) player.play();
-  document.removeEventListener("pointerdown", firstTouch);
-  document.removeEventListener("keydown", firstTouch);
+  if (player && !started) player.play();
 }
-document.addEventListener("pointerdown", firstTouch);
+// No Android, só "click" (e não "pointerdown") conta como toque que libera o som.
+document.addEventListener("click", firstTouch);
 document.addEventListener("keydown", firstTouch);
+document.getElementById("tapMusic").hidden = !matchMedia("(pointer: coarse)").matches;
+
+function nylon(ctx, freq) {
+  const sr = ctx.sampleRate, exact = sr / freq - 0.5, n = Math.floor(exact);
+  const frac = exact - n, c = (1 - frac) / (1 + frac); // afinação fina
+  const len = sr * 3, out = new Float32Array(len), line = new Float32Array(n);
+  let low = 0;
+  const noise = Array.from({ length: n }, () => low += 0.45 * (Math.random() * 2 - 1 - low));
+  const p = Math.round(n * 0.18); // ponto onde o dedo puxa a corda
+  for (let i = 0; i < n; i++) line[i] = noise[i] - noise[(i + n - p) % n];
+  const decay = Math.pow(0.001, 1 / (freq * 3.5));
+  let prev = 0, ax = 0, ay = 0, peak = 0;
+  for (let i = 0, k = 0; i < len; i++, k = (k + 1) % n) {
+    const x = line[k], avg = decay * (x + prev) / 2;
+    prev = x;
+    ay = c * avg + ax - c * ay; ax = avg;
+    line[k] = ay; out[i] = x; peak = Math.max(peak, Math.abs(x));
+  }
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = out[i] / (peak || 1) * 0.35 * Math.min(1, (len - i) / 2000);
+  return buf;
+}
+
+// Trastes nas proporções reais (12 casas).
+for (let f = 1; f <= 12; f++) {
+  const fret = document.createElement("i");
+  fret.className = "fret";
+  fret.style.left = (1 - Math.pow(2, -f / 12)) * 196 + "%";
+  document.getElementById("strings").appendChild(fret);
+  if ([5, 7, 9].includes(f)) {
+    const dot = document.createElement("i");
+    dot.className = "dot";
+    dot.style.left = (1 - (Math.pow(2, -f / 12) + Math.pow(2, -(f - 1) / 12)) / 2) * 196 + "%";
+    document.getElementById("strings").appendChild(dot);
+  }
+}
 
 // Seis cordas tocáveis (afinação do violão).
 let audio;
@@ -363,18 +406,21 @@ let audio;
   const b = document.createElement("button");
   b.type = "button";
   b.setAttribute("aria-label", "Corda " + (i + 1));
+  if (i > 2) b.className = "bass";
   b.style.setProperty("--w", (1 + i * 0.5) + "px");
+  let buffer;
   const pluck = () => {
     audio = audio || new AudioContext();
     audio.resume();
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-    o.type = "triangle";
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.25, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-    o.connect(g).connect(audio.destination);
-    o.start(t);
-    o.stop(t + 1.5);
+    buffer = buffer || nylon(audio, freq);
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    // corpo do violão: duas ressonâncias e corte suave dos agudos
+    const air = new BiquadFilterNode(audio, { type: "peaking", frequency: 105, Q: 3, gain: 7 });
+    const wood = new BiquadFilterNode(audio, { type: "peaking", frequency: 215, Q: 2, gain: 4 });
+    const soft = new BiquadFilterNode(audio, { type: "lowpass", frequency: 3800 });
+    src.connect(air).connect(wood).connect(soft).connect(audio.destination);
+    src.start();
     b.classList.remove("ring");
     void b.offsetWidth;
     b.classList.add("ring");
